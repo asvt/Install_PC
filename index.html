@@ -78,9 +78,17 @@ document.querySelectorAll('.opt').forEach(o => {
 function buildArgs() {
   const parts = [];
   document.querySelectorAll('.opt input').forEach(i => {
-    parts.push(`-${i.dataset.key}:$${i.checked}`);
+    parts.push(`-${i.dataset.key}:${i.checked}`);
   });
   return parts.join(' ');
+}
+function makeBat(args) {
+  return '@echo off\r\n'
+    + 'cd /d "%~dp0"\r\n'
+    + 'for %%F in ("Install_PC*.ps1") do set "PS1=%%~fF"\r\n'
+    + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS1%" ' + args + '\r\n'
+    + 'echo.\r\n'
+    + 'pause\r\n';
 }
 
 function download(name, content) {
