@@ -6,15 +6,23 @@
 <title>Installation de ton PC</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100vh; padding: 16px; display: flex; align-items: center; justify-content: center; }
-.card { width: 100%; max-width: 620px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f5f7fa;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;   /* <-- etait center */
+  justify-content: center;
+}
+.card { width: 100%; max-width: 720px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.08); margin : auto; }
 .header { background: linear-gradient(135deg,#003C7D,#0066B3); padding: 16px 20px; color: #fff; }
 .header h1 { font-size: 20px; font-weight: 700; }
 .header p { font-size: 13px; color: #D6E4F0; margin-top: 3px; }
 .body { padding: 12px 18px 4px; }
 .section { font-size: 11px; font-weight: 700; color: #00A651; text-transform: uppercase; margin: 10px 0 4px; letter-spacing: .5px; }
 .section:first-child { margin-top: 0; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 .opt { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid #e8ecf0; cursor: pointer; user-select: none; }
 .opt:hover { border-color: #00A651; background: #f0faf5; }
 .opt.checked { border-color: #00A651; background: #f0faf5; }
@@ -23,12 +31,12 @@ body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100
 .opt.checked .box { background: #00A651; border-color: #00A651; }
 .opt.checked .box::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
 .opt .ico { font-size: 18px; }
-.opt .label { font-size: 13px; color: #333; font-weight: 500; }
+.opt .label { font-size: 13px; color: #333; font-weight: 500; flex: 1; line-height: 1.25; }
 .footer { padding: 12px 18px 16px; }
 .btn { width: 100%; padding: 15px; font-size: 16px; font-weight: 700; color: #fff; background: #00A651; border: none; border-radius: 12px; cursor: pointer; }
 .btn:hover { background: #008c44; }
-.retry { display: none; width: 100%; margin-top: 8px; padding: 11px; font-size: 14px; font-weight: 600; color: #003C7D; background: #eaf1f8; border: 1px solid #003C7D; border-radius: 10px; cursor: pointer; }
-.instructions { display: none; margin-top: 10px; padding: 10px; background: #f0faf5; border-radius: 10px; border: 1px solid #00A651; font-size: 12px; color: #444; line-height: 1.6; }
+.retry { display: none; width: 100%; margin-top: 8px; padding: 9px; font-size: 13px; font-weight: 600; color: #003C7D; background: #eaf1f8; border: 1px solid #003C7D; border-radius: 10px; cursor: pointer; }
+.instructions { display: none; margin-top: 10px; padding: 10px; background: #f0faf5; border-radius: 10px; border: 1px solid #00A651; font-size: 12px; color: #444; line-height: 1.5; }
 .instructions code { background: #e8ecf0; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
 </style>
 </head>
@@ -43,7 +51,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100
     <div class="grid">
       <label class="opt checked"><input type="checkbox" data-key="bitlocker" checked><span class="box"></span><span class="ico">🔐</span><span class="label">Clé BitLocker</span></label>
       <label class="opt checked"><input type="checkbox" data-key="polices" checked><span class="box"></span><span class="ico">🔤</span><span class="label">Polices dyslexie</span></label>
-      <label class="opt"><input type="checkbox" data-key="ext_readapt" checked><span class="box"></span><span class="ico">🧩</span><span class="label">Extension Readapt</span></label>
+      <label class="opt"><input type="checkbox" data-key="compte_admin"><span class="box"></span><span class="ico">👤</span><span class="label">Compte Admin + raccourci Mes fichiers</span></label>
       <label class="opt checked"><input type="checkbox" data-key="raccourci_mediation" checked><span class="box"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M1 8 L8 8 L11 12 L8 16 L1 16 Z" fill="#6f3c9f"/>
     <path d="M8 8 L14 8 L17 12 L14 16 L8 16 L11 12 Z" fill="#f8c51d"/>
@@ -52,9 +60,9 @@ body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100
     </div>
     <div class="section">En option</div>
     <div class="grid">
-      <label class="opt"><input type="checkbox" data-key="compte_admin"><span class="box"></span><span class="ico">👤</span><span class="label">Compte Admin + raccourci Mes fichiers</span></label>
       <label class="opt"><input type="checkbox" data-key="balabolka"><span class="box"></span><span class="ico">🔊</span><span class="label">Balabolka + Voix NVSA</span></label>
       <label class="opt"><input type="checkbox" data-key="ext_natural"><span class="box"></span><span class="ico">🗣️</span><span class="label">Extension Natural Voice</span></label>
+      <label class="opt"><input type="checkbox" data-key="ext_readapt" checked><span class="box"></span><span class="ico">🧩</span><span class="label">Extension Readapt</span></label>
     </div>
     <div class="section">Optimisations système</div>
     <div class="grid">
