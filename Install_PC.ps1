@@ -1,14 +1,21 @@
 param(
-    [bool]$bitlocker = $true, [bool]$polices = $true, [bool]$ext_readapt = $false,
-    [bool]$ext_natural = $false, [bool]$raccourci_mediation = $true,
-    [bool]$compte_admin = $false, [bool]$balabolka = $false,
-    [bool]$langue_fr = $true, [bool]$alim_optim = $true, [bool]$update_notice = $true
+    [string]$bitlocker = "True", [string]$polices = "True", [string]$ext_readapt = "False",
+    [string]$ext_natural = "False", [string]$raccourci_mediation = "True",
+    [string]$compte_admin = "False", [string]$balabolka = "False",
+    [string]$langue_fr = "True", [string]$alim_optim = "True", [string]$update_notice = "True"
 )
+function ToBool([string]$v) { return ($v -match "^(?i)(true|1|yes)$") }
 $Options = @{
-    bitlocker = $bitlocker; polices = $polices; ext_readapt = $ext_readapt
-    ext_natural = $ext_natural; raccourci_mediation = $raccourci_mediation
-    compte_admin = $compte_admin; balabolka = $balabolka
-    langue_fr = $langue_fr; alim_optim = $alim_optim; update_notice = $update_notice
+    bitlocker           = ToBool $bitlocker
+    polices             = ToBool $polices
+    ext_readapt         = ToBool $ext_readapt
+    ext_natural         = ToBool $ext_natural
+    raccourci_mediation = ToBool $raccourci_mediation
+    compte_admin        = ToBool $compte_admin
+    balabolka           = ToBool $balabolka
+    langue_fr           = ToBool $langue_fr
+    alim_optim          = ToBool $alim_optim
+    update_notice       = ToBool $update_notice
 }
 # ============================================================
 # INSTALL PC - Version 2.0.3 (script + lanceur .bat, sans exe)
