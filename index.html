@@ -44,7 +44,7 @@ body {
 <div class="card">
   <div class="header">
     <h1>⚙️ Installation de ton PC</h1>
-    <p>Coche ce dont tu as besoin, puis télécharge et lance.</p>
+    <p>Coche ce dont tu as besoin, puis télécharge deux fichiers et clique sur Lancer.</p>
   </div>
   <div class="body">
     <div class="section">Toujours utile</div>
@@ -73,10 +73,10 @@ body {
     </div>
   </div>
   <div class="footer">
-    <button class="btn" id="btnGo" onclick="step1()">📥 Télécharger le fichier 1</button>
+    <button class="btn" id="btnGo" onclick="step1()">📥 Télécharge Install_PC</button>
     <button class="retry" id="btnRetry" onclick="retry()">🔁 Tout retélécharger</button>
     <div class="instructions" id="instr">
-      <strong>✅ 2 fichiers téléchargés.</strong> Mets <code>Install_PC.ps1</code> et <code>Lancer.bat</code> dans le même dossier, puis double-clique sur <code>Lancer.bat</code>. Si un fichier a disparu, utilise « Télécharger à nouveau ».
+      <strong>✅ 2 fichiers téléchargés.</strong> Garde <code>Install_PC.ps1</code> et <code>Lancer.bat</code> dans le même dossier, puis double-clique sur <code>Lancer.bat</code>. Si un fichier a disparu, utilise « Télécharger à nouveau ».
     </div>
   </div>
 </div>
@@ -117,7 +117,7 @@ async function step1() {
     const res = await fetch(PS1_URL);
     ps1Content = await res.text();
     download('Install_PC.ps1', ps1Content);
-    document.getElementById('btnGo').textContent = '📥 2/2 — Télécharger Lancer.bat';
+    document.getElementById('btnGo').textContent = '📥 Télécharge le second fichier Lancer.bat';
     document.getElementById('btnGo').onclick = step2;
   } catch (e) {
     alert("Impossible de recuperer l'installeur. Verifie la connexion ou l'URL du depot.");
@@ -130,7 +130,7 @@ function step2() {
   'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install_PC.ps1" ' + args + '\r\n' +
   'echo.\r\npause\r\n';
   download('Lancer.bat', bat);
-  document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont téléchargés';
+  document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont bien téléchargés';
   document.getElementById('btnGo').disabled = true;
   document.getElementById('btnRetry').style.display = 'block';
   document.getElementById('instr').style.display = 'block';
