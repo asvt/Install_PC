@@ -1,5 +1,17 @@
+param(
+    [bool]$bitlocker = $true, [bool]$polices = $true, [bool]$ext_readapt = $false,
+    [bool]$ext_natural = $false, [bool]$raccourci_mediation = $true,
+    [bool]$compte_admin = $false, [bool]$balabolka = $false,
+    [bool]$langue_fr = $true, [bool]$alim_optim = $true, [bool]$update_notice = $true
+)
+$Options = @{
+    bitlocker = $bitlocker; polices = $polices; ext_readapt = $ext_readapt
+    ext_natural = $ext_natural; raccourci_mediation = $raccourci_mediation
+    compte_admin = $compte_admin; balabolka = $balabolka
+    langue_fr = $langue_fr; alim_optim = $alim_optim; update_notice = $update_notice
+}
 # ============================================================
-# INSTALL PC - Version 2.0.1 (script + lanceur .bat, sans exe)
+# INSTALL PC - Version 2.0.2 (script + lanceur .bat, sans exe)
 # Les options ci-dessous sont remplacees par le HTML generateur.
 # Valeurs par defaut = ce qui est coche sur la page.
 # ============================================================
