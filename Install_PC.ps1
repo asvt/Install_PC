@@ -243,8 +243,8 @@ function Set-Alimentation {
     try {
         powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 3    | Out-Null
         powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 3    | Out-Null
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 2 | Out-Null
-        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 2 | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 3 | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 3 | Out-Null
         powercfg /setactive SCHEME_CURRENT | Out-Null
         return "Capot/bouton = arreter"
     } catch { return "ECHEC" }
