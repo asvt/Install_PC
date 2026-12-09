@@ -106,7 +106,8 @@ async function step1() {
 function step2() {
   const args = buildArgs();
   const bat = '@echo off\r\ncd /d "%~dp0"\r\n' +
-    'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install_PC.ps1" ' + args + '\r\n';
+  'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install_PC.ps1" ' + args + '\r\n' +
+  'echo.\r\npause\r\n';
   download('Lancer.bat', bat);
   document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont téléchargés';
   document.getElementById('btnGo').disabled = true;
