@@ -1,19 +1,19 @@
 # ============================================================
-# INSTALL PC - Version 2.0 (script + lanceur .bat, sans exe)
+# INSTALL PC - Version 2.0.1 (script + lanceur .bat, sans exe)
 # Les options ci-dessous sont remplacees par le HTML generateur.
 # Valeurs par defaut = ce qui est coche sur la page.
 # ============================================================
 $Options = @{
-    bitlocker     = $true
-    polices       = $true
-    ext_readapt   = $true
-    fav_mediation = $true
-    compte_admin  = $false
-    balabolka     = $false
-    ext_natural   = $false
-    langue_fr     = $true
-    alim_optim    = $true
-    update_notice = $true
+    bitlocker          = $true
+    polices            = $true
+    ext_readapt        = $false
+    ext_natural        = $false
+    raccourci_mediation= $true
+    compte_admin       = $false
+    balabolka          = $false
+    langue_fr          = $true
+    alim_optim         = $true
+    update_notice      = $true
 }
 
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -155,7 +155,7 @@ function Install-Polices {
 }
 
 # ============================================================
-# ETAPES LEGERS (executees dans le thread UI -> MessageBox OK)
+# ETAPES LEGERES (executees dans le thread UI -> MessageBox OK)
 # ============================================================
 function Invoke-CleBitlocker {
     if (($env:COMPUTERNAME -notlike "PNL*") -and ($env:USERNAME -notlike "ordi*")) {
@@ -184,7 +184,7 @@ function Invoke-CleBitlocker {
             "==== COMPTES DE CONNEXION ===="
             "Compte Region : $un@educ.normandie.fr (existe tant que tu es lyceen)"
             "Compte personnel : .\Admin"
-            "Autres comptes locaux eventuels : $others"
+            
         ) | Out-File -FilePath $fp -Encoding UTF8 -Force
         if ($Options.compte_admin) {
             $jour = (Get-Date).DayOfWeek
@@ -274,7 +274,43 @@ function Set-Extensions {
         return "Extensions poussees"
     } catch { return "ECHEC" }
 }
-
+function New-RaccourciBureau {
+    param([string]$url, [string]$nom, [string]$dest)
+    try {
+        $u = [Uri]$url
+        $base = "$($u.Scheme)://$($u.Host)"
+        $ico = Join-Path $env:ProgramData ("$nom.ico")
+        $tmp = Join-Path $env:TEMP ("$nom.src")
+        $ok = $false
+        foreach ($cand in @("$base/favicon.ico","$base/apple-touch-icon.png","$base/favicon.png")) {
+            try { Invoke-WebRequest -Uri $cand -OutFile $tmp -UseBasicParsing -TimeoutSec 10 -EA Stop; $ok = $true; break } catch {}
+        }
+        $iconPath = $null
+        if ($ok) {
+            try {
+                Add-Type -AssemblyName System.Drawing
+                $img = [System.Drawing.Image]::FromFile($tmp)
+                $bmp = New-Object System.Drawing.Bitmap($img, 48, 48)
+                $hicon = $bmp.GetHicon()
+                $icon = [System.Drawing.Icon]::FromHandle($hicon)
+                $fs = [System.IO.File]::Create($ico)
+                $icon.Save($fs); $fs.Close()
+                $icon.Dispose(); $bmp.Dispose(); $img.Dispose()
+                if (Test-Path $ico) { $iconPath = $ico }
+            } catch {}
+            Remove-Item $tmp -Force -EA SilentlyContinue
+        }
+        $sh = New-Object -ComObject WScript.Shell
+        $ln = $sh.CreateShortcut($dest)
+        $ln.TargetPath = $url
+        $ln.WorkingDirectory = "C:\Windows"
+        $ln.Description = $nom
+        $ln.IconLocation = if ($iconPath) { $iconPath } else { "shell32.dll,13" }
+        $ln.Save()
+        [Runtime.InteropServices.Marshal]::ReleaseComObject($sh) | Out-Null
+        return "Raccourci + favicon"
+    } catch { return "ECHEC raccourci" }
+}
 # ============================================================
 # INTERFACE
 # ============================================================
@@ -354,7 +390,11 @@ $Window.Add_ContentRendered({
 
     UI-Add "Raccourcis + reglages"; Log-File "DEBUT reglages"
     try {
-        if ($Options.fav_mediation) { $r = Set-Favoris -urls @("https://mediation-numerique.normandie.fr","https://mediation-numerique.normandie.fr/adapte-ton-ordi"); Log-File "Favoris: $r" }
+       if ($Options.raccourci_mediation) {
+            $lnk = Join-Path $Desktop "Mediation numerique.lnk"
+            $r = New-RaccourciBureau -url "https://mediation-numerique.normandie.fr" -nom "Mediation numerique" -dest $lnk
+            Log-File "Raccourci Bureau: $r"
+        }
         $ext = Set-Extensions -readapt $Options.ext_readapt -natural $Options.ext_natural; Log-File "Extensions: $ext"
         if ($Options.langue_fr)    { $r = Set-LangueFR;    Log-File "Langue: $r" }
         if ($Options.alim_optim)   { $r = Set-Alimentation; Log-File "Alim: $r" }
