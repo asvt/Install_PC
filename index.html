@@ -133,7 +133,7 @@ function step2() {
   'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install_PC.ps1" ' + args + '\r\n' +
   'echo.\r\npause\r\n';
   download('Lancer.bat', bat);
-  document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont bien téléchargés. Choisis CONSERVER pour les 2!';
+  document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont bien téléchargés. Choisis CONSERVER pour les 2.';
   document.getElementById('btnGo').disabled = true;
   document.getElementById('btnRetry').style.display = 'block';
   document.getElementById('instr').style.display = 'block';
