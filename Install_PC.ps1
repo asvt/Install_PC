@@ -11,27 +11,16 @@ $Options = @{
     langue_fr = $langue_fr; alim_optim = $alim_optim; update_notice = $update_notice
 }
 # ============================================================
-# INSTALL PC - Version 2.0.2 (script + lanceur .bat, sans exe)
-# Les options ci-dessous sont remplacees par le HTML generateur.
-# Valeurs par defaut = ce qui est coche sur la page.
+# INSTALL PC - Version 2.0.3 (script + lanceur .bat, sans exe)
+# Options passees en parametres par Lancer.bat (genere par le HTML).
 # ============================================================
-$Options = @{
-    bitlocker          = $true
-    polices            = $true
-    ext_readapt        = $false
-    ext_natural        = $false
-    raccourci_mediation= $true
-    compte_admin       = $false
-    balabolka          = $false
-    langue_fr          = $true
-    alim_optim         = $true
-    update_notice      = $true
-}
 
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $IsAdmin) {
     if ($PSCommandPath) {
-        Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+        $a = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+        foreach ($k in $Options.Keys) { $a += " -$k`:$($Options[$k])" }
+        Start-Process powershell.exe -ArgumentList $a -Verb RunAs
     } else {
         Start-Process ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs
     }
@@ -84,7 +73,7 @@ function Test-Internet {
 }
 
 # ============================================================
-# ETAPES LOURDES (executees dans un RUNSPACE -> pas de gel UI)
+# ETAPES LOURDES (telechargements)
 # ============================================================
 function Install-NVSA {
     $nvsaDst = "C:\Tools\NVSA"; $verFile = Join-Path $nvsaDst "version.txt"
@@ -128,17 +117,22 @@ function Install-Balabolka {
     }
     if (-not $exe) { throw "balabolka.exe introuvable" }
     Unblock-File $exe.FullName -EA SilentlyContinue
-    return $exe.FullName
+    $sh = New-Object -ComObject WScript.Shell
+    $ln = $sh.CreateShortcut((Join-Path $Desktop "Balabolka.lnk"))
+    $ln.TargetPath = $exe.FullName; $ln.WorkingDirectory = $exe.DirectoryName
+    $ln.Description = "Balabolka - lecture a voix haute"; $ln.Save()
+    [Runtime.InteropServices.Marshal]::ReleaseComObject($sh) | Out-Null
+    return "Balabolka installe"
 }
 
 function Install-Polices {
     $regName = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
     $marker  = "C:\Tools\polices_installees.flag"
-    if (Test-Path $marker) { return "SKIP" }
+    if (Test-Path $marker) { return "SKIP (deja installees)" }
     $fonts = (Get-ItemProperty -Path $regName -EA SilentlyContinue).PSObject.Properties.Name
     if ($fonts | Where-Object { $_ -match "OpenDyslexic|Luciole|Andika|Accessible DfA" }) {
         (Get-Date) | Out-File $marker -Encoding ASCII -Force
-        return "SKIP"
+        return "SKIP (deja presentes)"
     }
     $zip = Join-Path $env:TEMP "polices.zip"; $ext = Join-Path $env:TEMP "polices_ext"
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -167,7 +161,7 @@ function Install-Polices {
 }
 
 # ============================================================
-# ETAPES LEGERES (executees dans le thread UI -> MessageBox OK)
+# ETAPES LEGERES (thread UI -> MessageBox OK)
 # ============================================================
 function Invoke-CleBitlocker {
     if (($env:COMPUTERNAME -notlike "PNL*") -and ($env:USERNAME -notlike "ordi*")) {
@@ -182,8 +176,6 @@ function Invoke-CleBitlocker {
         $fp = Join-Path $Desktop ("Cle-BitLocker_${cn}_${un}_${d}.txt")
         $BLV = Get-BitLockerVolume -MountPoint "C:"
         $Recovery = ($BLV.KeyProtector | Where-Object { $_.KeyProtectorType -eq "RecoveryPassword" }).RecoveryPassword
-        $others = (Get-LocalUser | Where-Object { $_.Name -ne $un -and $_.Name -ne "Admin" } | Select-Object -ExpandProperty Name) -join ", "
-        if (-not $others) { $others = "Aucun autre compte local" }
         @(
             "==== INFORMATIONS DE CET ORDINATEUR ===="
             "Nom du PC   : $cn"
@@ -196,7 +188,6 @@ function Invoke-CleBitlocker {
             "==== COMPTES DE CONNEXION ===="
             "Compte Region : $un@educ.normandie.fr (existe tant que tu es lyceen)"
             "Compte personnel : .\Admin"
-            
         ) | Out-File -FilePath $fp -Encoding UTF8 -Force
         if ($Options.compte_admin) {
             $jour = (Get-Date).DayOfWeek
@@ -240,11 +231,11 @@ function Set-LangueFR {
 
 function Set-Alimentation {
     try {
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1   | Out-Null
-        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1   | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1    | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1    | Out-Null
         powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
         powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0  | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0    | Out-Null
         powercfg /setactive SCHEME_CURRENT | Out-Null
         return "Capot/bouton = arreter ; veille secteur = desactivee"
     } catch { return "ECHEC" }
@@ -256,18 +247,6 @@ function Set-UpdateNotice {
         if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
         Set-ItemProperty -Path $p -Name "NoAutoRebootWithLoggedOnUsers" -Value 1 -Type DWord
         return "Prevention avant redemarrage mise a jour"
-    } catch { return "ECHEC" }
-}
-
-function Set-Favoris {
-    param([string[]]$urls)
-    try {
-        $fb = $urls | ForEach-Object { @{ name = "Mediation numerique"; url = $_; show_on_bookmark_bar = "Always" } } | ConvertTo-Json -Compress
-        foreach ($pol in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge","HKLM:\SOFTWARE\Policies\Google\Chrome")) {
-            if (-not (Test-Path $pol)) { New-Item -Path $pol -Force | Out-Null }
-            Set-ItemProperty -Path $pol -Name "FavoriteBar" -Value $fb -Type String
-        }
-        return "Favoris Edge/Chrome"
     } catch { return "ECHEC" }
 }
 
@@ -286,6 +265,7 @@ function Set-Extensions {
         return "Extensions poussees"
     } catch { return "ECHEC" }
 }
+
 function New-RaccourciBureau {
     param([string]$url, [string]$nom, [string]$dest)
     try {
@@ -323,6 +303,7 @@ function New-RaccourciBureau {
         return "Raccourci + favicon"
     } catch { return "ECHEC raccourci" }
 }
+
 # ============================================================
 # INTERFACE
 # ============================================================
@@ -370,7 +351,6 @@ $PanelStatus = $Window.FindName("PanelStatus"); $Progress = $Window.FindName("Pr
 $StatusText = $Window.FindName("StatusText"); $BtnDone = $Window.FindName("BtnDone")
 $BannerWarn = $Window.FindName("BannerWarn")
 
-# Fonctions UI thread-safe (utilisables depuis le runspace)
 function UI-Add  { param([string]$t) $Window.Dispatcher.Invoke([Action]{
     $tb = New-Object System.Windows.Controls.TextBlock; $tb.Text="  En cours : $t"; $tb.FontSize=13
     $tb.Margin=New-Object System.Windows.Thickness(0,3,0,3); $tb.Tag=$t
@@ -382,6 +362,7 @@ function UI-Fail { param([string]$t) $Window.Dispatcher.Invoke([Action]{
 function UI-Skip { param([string]$t) $Window.Dispatcher.Invoke([Action]{
     foreach($c in $PanelStatus.Children){ if($c.Tag -eq $t){$c.Text="  --  $t";$c.Foreground=[System.Windows.Media.Brushes]::Gray} } }) }
 function UI-Prog { param([double]$p) $Window.Dispatcher.Invoke([Action]{ $Progress.Value=[math]::Min(100,$p) }) }
+function UI-Refresh { $Window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Render) }
 
 # ============================================================
 # EXECUTION
@@ -391,58 +372,49 @@ $Window.Add_ContentRendered({
     if (-not $online) { $BannerWarn.Visibility = "Visible" }
     Log-File "=== Debut. En ligne=$online. Cible=$targetUser. PC=$env:COMPUTERNAME ==="
 
-    # --- Etapes UI (MessageBox / registre) ---
+    # --- Cle BitLocker ---
     if ($Options.bitlocker) {
         UI-Add "Cle BitLocker"; Log-File "DEBUT BitLocker"
         try { if (Invoke-CleBitlocker) { UI-Done "Cle BitLocker"; Log-File "OK BitLocker" } else { UI-Fail "Cle BitLocker"; Log-File "ECHEC BitLocker" } }
         catch { UI-Fail "Cle BitLocker"; Log-File "ECHEC BitLocker $($_.Exception.Message)" }
-        UI-Prog 15
     }
-    if ($Options.compte_admin) { UI-Done "Compte Admin"; Log-File "OK Compte Admin (couple a BitLocker)" }
+    UI-Prog 20
 
+    # --- Raccourcis + reglages ---
     UI-Add "Raccourcis + reglages"; Log-File "DEBUT reglages"
     try {
-       if ($Options.raccourci_mediation) {
+        if ($Options.raccourci_mediation) {
             $lnk = Join-Path $Desktop "Mediation numerique.lnk"
             $r = New-RaccourciBureau -url "https://mediation-numerique.normandie.fr" -nom "Mediation numerique" -dest $lnk
             Log-File "Raccourci Bureau: $r"
         }
         $ext = Set-Extensions -readapt $Options.ext_readapt -natural $Options.ext_natural; Log-File "Extensions: $ext"
-        if ($Options.langue_fr)    { $r = Set-LangueFR;    Log-File "Langue: $r" }
+        if ($Options.langue_fr)    { $r = Set-LangueFR;     Log-File "Langue: $r" }
         if ($Options.alim_optim)   { $r = Set-Alimentation; Log-File "Alim: $r" }
         if ($Options.update_notice){ $r = Set-UpdateNotice; Log-File "Update: $r" }
         UI-Done "Raccourcis + reglages"; Log-File "OK reglages"
     } catch { UI-Fail "Raccourcis + reglages"; Log-File "ECHEC reglages $($_.Exception.Message)" }
-    UI-Prog 30
+    UI-Prog 40
 
-    # --- Etapes lourdes dans un RUNSPACE (anti-gel) ---
+    # --- Etapes lourdes (inline, le contexte est visible) ---
     $jobs = @()
     if ($Options.polices)   { $jobs += @{ name="Polices";   fn={ Install-Polices } } }
     if ($Options.balabolka) { $jobs += @{ name="Balabolka"; fn={ Install-Balabolka } } }
-    if ($Options.balabolka) { $jobs += @{ name="NVSA";      fn={ Install-NVSA } } }
+    if ($Options.balabolka) { $jobs += @{ name="Voix NVSA"; fn={ Install-NVSA } } }
 
-    if ($online -and $jobs.Count -gt 0) {
-        $ps = [PowerShell]::Create()
-        foreach ($j in $jobs) {
-            UI-Add $j.name; Log-File "DEBUT $($j.name)"
-            $ps.Commands.Clear()
-            $ps.AddScript($j.fn.ToString()) | Out-Null
-            $handle = $ps.BeginInvoke()
-            while (-not $handle.IsCompleted) { Start-Sleep -Milliseconds 200 }
-            $res = $ps.EndInvoke($handle)
-            if ($ps.Streams.Error.Count -gt 0) {
-                UI-Fail $j.name; Log-File "ECHEC $($j.name) : $($ps.Streams.Error[0])"
-            } else {
-                UI-Done $j.name; Log-File "OK $($j.name) : $($res -join ' ')"
-            }
+    foreach ($j in $jobs) {
+        if (-not $online) { UI-Fail "$($j.name) (hors-ligne)"; Log-File "ECHEC $($j.name) hors-ligne"; continue }
+        UI-Add $j.name; Log-File "DEBUT $($j.name)"; UI-Refresh
+        try {
+            $res = & $j.fn
+            UI-Done $j.name; Log-File "OK $($j.name) : $res"
+        } catch {
+            UI-Fail $j.name; Log-File "ECHEC $($j.name) : $($_.Exception.Message)"
         }
-        $ps.Dispose()
-    } elseif (-not $online) {
-        foreach ($j in $jobs) { UI-Fail "$($j.name) (hors-ligne)"; Log-File "ECHEC $($j.name) hors-ligne" }
     }
-    UI-Prog 90
+    UI-Prog 85
 
-    # --- Raccourci Mes fichiers (UI) ---
+    # --- Raccourci Mes fichiers ---
     if ($Options.compte_admin -and $targetUser) {
         UI-Add "Raccourci Mes fichiers"; Log-File "DEBUT raccourci"
         try {
