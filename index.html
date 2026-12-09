@@ -98,7 +98,10 @@ function buildArgs() {
 function makeBat(args) {
   return '@echo off\r\n'
     + 'cd /d "%~dp0"\r\n'
-    + 'for %%F in ("Install_PC*.ps1") do set "PS1=%%~fF"\r\n'
+    + 'set "PS1="\r\n'
+    + 'for /f "delims=" %%F in (\'dir /b /a-d /o-d "Install_PC*.ps1"\') do (set "PS1=%%~fF" & goto :found)\r\n'
+    + ':found\r\n'
+    + 'if "%PS1%"=="" (echo Aucun Install_PC*.ps1 trouve ici. & pause & exit /b 1)\r\n'
     + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS1%" ' + args + '\r\n'
     + 'echo.\r\n'
     + 'pause\r\n';
