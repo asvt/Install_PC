@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Installation de ton PC</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100vh; padding: 16px; display: flex; align-items: center; justify-content: center; }
+.card { width: 100%; max-width: 620px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+.header { background: linear-gradient(135deg,#003C7D,#0066B3); padding: 16px 20px; color: #fff; }
+.header h1 { font-size: 20px; font-weight: 700; }
+.header p { font-size: 13px; color: #D6E4F0; margin-top: 3px; }
+.body { padding: 12px 18px 4px; }
+.section { font-size: 11px; font-weight: 700; color: #00A651; text-transform: uppercase; margin: 10px 0 4px; letter-spacing: .5px; }
+.section:first-child { margin-top: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid #e8ecf0; cursor: pointer; user-select: none; }
+.opt:hover { border-color: #00A651; background: #f0faf5; }
+.opt.checked { border-color: #00A651; background: #f0faf5; }
+.opt input { display: none; }
+.opt .box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.opt.checked .box { background: #00A651; border-color: #00A651; }
+.opt.checked .box::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+.opt .ico { font-size: 18px; }
+.opt .label { font-size: 13px; color: #333; font-weight: 500; }
+.footer { padding: 12px 18px 16px; }
+.btn { width: 100%; padding: 15px; font-size: 16px; font-weight: 700; color: #fff; background: #00A651; border: none; border-radius: 12px; cursor: pointer; }
+.btn:hover { background: #008c44; }
+.retry { display: none; width: 100%; margin-top: 8px; padding: 11px; font-size: 14px; font-weight: 600; color: #003C7D; background: #eaf1f8; border: 1px solid #003C7D; border-radius: 10px; cursor: pointer; }
+.instructions { display: none; margin-top: 10px; padding: 10px; background: #f0faf5; border-radius: 10px; border: 1px solid #00A651; font-size: 12px; color: #444; line-height: 1.6; }
+.instructions code { background: #e8ecf0; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>⚙️ Installation de ton PC</h1>
+    <p>Coche ce dont tu as besoin, puis télécharge et lance.</p>
+  </div>
+  <div class="body">
+    <div class="section">Toujours utile</div>
+    <div class="grid">
+      <label class="opt checked"><input type="checkbox" data-key="bitlocker" checked><span class="box"></span><span class="ico">🔐</span><span class="label">Clé BitLocker</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="polices" checked><span class="box"></span><span class="ico">🔤</span><span class="label">Polices dyslexie</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="ext_readapt" checked><span class="box"></span><span class="ico">🧩</span><span class="label">Extension Readapt</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="fav_mediation" checked><span class="box"></span><span class="ico">🔖</span><span class="label">Favoris Médiation</span></label>
+    </div>
+    <div class="section">En option</div>
+    <div class="grid">
+      <label class="opt"><input type="checkbox" data-key="compte_admin"><span class="box"></span><span class="ico">👤</span><span class="label">Compte Admin + Mes fichiers</span></label>
+      <label class="opt"><input type="checkbox" data-key="balabolka"><span class="box"></span><span class="ico">🔊</span><span class="label">Balabolka + Voix NVSA</span></label>
+      <label class="opt"><input type="checkbox" data-key="ext_natural"><span class="box"></span><span class="ico">🗣️</span><span class="label">Extension Natural Voice</span></label>
+    </div>
+    <div class="section">Optimisations système</div>
+    <div class="grid">
+      <label class="opt checked"><input type="checkbox" data-key="langue_fr" checked><span class="box"></span><span class="ico">🇫🇷</span><span class="label">Français (langue + clavier)</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="alim_optim" checked><span class="box"></span><span class="ico">⚡</span><span class="label">Capot/bouton = arrêt</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="update_notice" checked><span class="box"></span><span class="ico">🔔</span><span class="label">Alerte redémarrage MAJ</span></label>
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn" id="btnGo" onclick="doDownload()">📥 Télécharger le fichier 1/2</button>
+    <button class="retry" id="btnRetry" onclick="retry()">🔁 Tout retélécharger</button>
+    <div class="instructions" id="instr">
+      <strong>✅ 2 fichiers téléchargés.</strong> Mets <code>Install_PC.ps1</code> et <code>Lancer.bat</code> dans le même dossier, puis double-clique sur <code>Lancer.bat</code>. Si le fichier a disparu (antivirus), utilise « Télécharger à nouveau ».
+    </div>
+  </div>
+</div>
+<script>
+const SCRIPT_TEMPLATE = `# ============================================================
+# INSTALL PC - Version 2.0 (script + lanceur .bat, sans exe)
+# Les options ci-dessous sont remplacees par le HTML generateur.
+# Valeurs par defaut = ce qui est coche sur la page.
+# ============================================================
+$Options = @{
+    bitlocker     = $true
+    polices       = $true
+    ext_readapt   = $true
+    fav_mediation = $true
+    compte_admin  = $false
+    balabolka     = $false
+    ext_natural   = $false
+    langue_fr     = $true
+    alim_optim    = $true
+    update_notice = $true
+}
+
+$IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $IsAdmin) {
+    if ($PSCommandPath) {
+        Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+    } else {
+        Start-Process ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs
+    }
+    exit
+}
+
+Add-Type -AssemblyName PresentationFramework
+Add-Type -AssemblyName System.Windows.Forms
+
+# --- Anti-double-lancement ---
+$mutex = New-Object System.Threading.Mutex($false, "Global\InstallPC_Mutex")
+if (-not $mutex.WaitOne(0)) {
+    [System.Windows.Forms.MessageBox]::Show("Une installation est deja en cours. Attends sa fin.", "Install_PC") | Out-Null
+    exit
+}
+
+# --- Log ---
+$Source = Split-Path -Parent ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName)
+$LogFile = Join-Path $Source "install_PC_log.txt"
+function Log-File { param([string]$msg)
+    try { [System.IO.File]::AppendAllText($LogFile, ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $msg) + [Environment]::NewLine) } catch {}
+}
+
+# --- Compte cible ---
+$targetUser = $null
+$active = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
+if ($active) { $n = ($active -split '\\')[-1]; if ($n -like "ordi*") { $targetUser = $n } }
+if (-not $targetUser) {
+    $c = Get-ChildItem "C:\Users" -Directory -Filter "ordi*" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($c) { $targetUser = $c.Name }
+}
+
+# --- URLs ---
+$UrlPolices   = "https://github.com/user-attachments/files/35419368/Polices.zip"
+$UrlBalabolka = "https://www.cross-plus-a.com/balabolka_portable.zip"
+$UrlNVSA      = "https://api.github.com/repos/gexgd0419/NaturalVoiceSAPIAdapter/releases/latest"
+
+$PublicDesktop = [Environment]::GetFolderPath("CommonDesktopDirectory")
+$UserDesktop   = [Environment]::GetFolderPath("Desktop")
+$Desktop = $PublicDesktop
+$tf = Join-Path $PublicDesktop (".wt_" + (Get-Random))
+try { "t" | Out-File $tf -Force -ErrorAction Stop; Remove-Item $tf -Force } catch { $Desktop = $UserDesktop }
+
+function Test-Internet {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    foreach ($probe in @("https://github.com","https://www.google.com","https://www.microsoft.com")) {
+        try { $null = Invoke-WebRequest -Uri $probe -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop; return $true } catch {}
+    }
+    return $false
+}
+
+# ============================================================
+# ETAPES LOURDES (executees dans un RUNSPACE -> pas de gel UI)
+# ============================================================
+function Install-NVSA {
+    $nvsaDst = "C:\Tools\NVSA"; $verFile = Join-Path $nvsaDst "version.txt"
+    $release = Invoke-RestMethod -Uri $UrlNVSA -Headers @{ "User-Agent" = "InstallPC" } -UseBasicParsing
+    $asset = $release.assets | Where-Object { $_.name -like "*x86_x64.zip" } | Select-Object -First 1
+    if (-not $asset) { throw "Asset NVSA introuvable" }
+    $installedVer = if (Test-Path $verFile) { (Get-Content $verFile -Raw).Trim() } else { $null }
+    if ($installedVer -eq $asset.name -and (Test-Path (Join-Path $nvsaDst "Installer.exe"))) {
+        $inst = Get-ChildItem $nvsaDst -Filter "Installer.exe" -Recurse | Select-Object -First 1
+        Unblock-File $inst.FullName -EA SilentlyContinue
+        Start-Process $inst.FullName -ArgumentList "/S" -WorkingDirectory $inst.DirectoryName -Wait
+        return "NVSA a jour"
+    }
+    $zip = Join-Path $env:TEMP $asset.name
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
+    Unblock-File $zip -EA SilentlyContinue
+    if (Test-Path $nvsaDst) { Remove-Item $nvsaDst -Recurse -Force -EA SilentlyContinue }
+    New-Item -ItemType Directory -Path $nvsaDst -Force | Out-Null
+    Expand-Archive $zip -DestinationPath $nvsaDst -Force
+    $inst = Get-ChildItem $nvsaDst -Filter "Installer.exe" -Recurse | Select-Object -First 1
+    if (-not $inst) { throw "Installer.exe NVSA introuvable" }
+    Unblock-File $inst.FullName -EA SilentlyContinue
+    Start-Process $inst.FullName -ArgumentList "/S" -WorkingDirectory $inst.DirectoryName -Wait
+    $asset.name | Out-File $verFile -Encoding ASCII -Force
+    return "NVSA installe"
+}
+
+function Install-Balabolka {
+    $dst = "C:\Tools\balabolka_portable"
+    $exe = Get-ChildItem $dst -Filter "balabolka.exe" -Recurse -EA SilentlyContinue | Select-Object -First 1
+    if (-not $exe) {
+        $zip = Join-Path $env:TEMP "balabolka.zip"
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $UrlBalabolka -OutFile $zip -UseBasicParsing -TimeoutSec 90
+        Unblock-File $zip -EA SilentlyContinue
+        if (Test-Path $dst) { Remove-Item $dst -Recurse -Force -EA SilentlyContinue }
+        New-Item -ItemType Directory -Path $dst -Force | Out-Null
+        Expand-Archive $zip -DestinationPath $dst -Force
+        Remove-Item $zip -Force -EA SilentlyContinue
+        $exe = Get-ChildItem $dst -Filter "balabolka.exe" -Recurse -EA SilentlyContinue | Select-Object -First 1
+    }
+    if (-not $exe) { throw "balabolka.exe introuvable" }
+    Unblock-File $exe.FullName -EA SilentlyContinue
+    return $exe.FullName
+}
+
+function Install-Polices {
+    $regName = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+    $marker  = "C:\Tools\polices_installees.flag"
+    if (Test-Path $marker) { return "SKIP" }
+    $fonts = (Get-ItemProperty -Path $regName -EA SilentlyContinue).PSObject.Properties.Name
+    if ($fonts | Where-Object { $_ -match "OpenDyslexic|Luciole|Andika|Accessible DfA" }) {
+        (Get-Date) | Out-File $marker -Encoding ASCII -Force
+        return "SKIP"
+    }
+    $zip = Join-Path $env:TEMP "polices.zip"; $ext = Join-Path $env:TEMP "polices_ext"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri $UrlPolices -OutFile $zip -UseBasicParsing -TimeoutSec 90
+    Unblock-File $zip -EA SilentlyContinue
+    $b = [System.IO.File]::ReadAllBytes($zip)
+    if ($b.Length -lt 4 -or $b[0] -ne 0x50 -or $b[1] -ne 0x4B) { throw "Polices.zip invalide" }
+    if (Test-Path $ext) { Remove-Item $ext -Recurse -Force -EA SilentlyContinue }
+    New-Item -ItemType Directory -Path $ext -Force | Out-Null
+    Expand-Archive $zip -DestinationPath $ext -Force
+    $fontDir = [Environment]::GetFolderPath("Fonts")
+    $files = Get-ChildItem $ext -Recurse -File | Where-Object { $_.Extension -in ".ttf",".otf",".ttc" }
+    $nb = 0
+    foreach ($f in $files) {
+        Copy-Item $f.FullName -Destination $fontDir -Force
+        $val = $f.BaseName + " (TrueType)"
+        if ($f.Extension -eq ".otf") { $val = $f.BaseName + " (OpenType)" }
+        New-ItemProperty -Path $regName -Name $val -Value (Join-Path $fontDir $f.Name) -PropertyType String -Force | Out-Null
+        $nb++
+    }
+    if (-not (Test-Path (Split-Path $marker))) { New-Item -ItemType Directory -Path (Split-Path $marker) -Force | Out-Null }
+    (Get-Date) | Out-File $marker -Encoding ASCII -Force
+    Remove-Item $zip -Force -EA SilentlyContinue
+    Remove-Item $ext -Recurse -Force -EA SilentlyContinue
+    return "$nb polices"
+}
+
+# ============================================================
+# ETAPES LEGERS (executees dans le thread UI -> MessageBox OK)
+# ============================================================
+function Invoke-CleBitlocker {
+    if (($env:COMPUTERNAME -notlike "PNL*") -and ($env:USERNAME -notlike "ordi*")) {
+        [void][System.Windows.MessageBox]::Show("Outil reserve aux PC lyceens de Normandie.","Acces refuse","OK","Warning"); return $false
+    }
+    $SelfPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    if ($SelfPath.Substring(0,1) -ne "C") {
+        [void][System.Windows.MessageBox]::Show("Lance l'outil depuis le disque C:.","Info","OK","Warning"); return $false
+    }
+    try {
+        $cn = $env:COMPUTERNAME; $un = $env:USERNAME; $d = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+        $fp = Join-Path $Desktop ("Cle-BitLocker_${cn}_${un}_${d}.txt")
+        $BLV = Get-BitLockerVolume -MountPoint "C:"
+        $Recovery = ($BLV.KeyProtector | Where-Object { $_.KeyProtectorType -eq "RecoveryPassword" }).RecoveryPassword
+        $others = (Get-LocalUser | Where-Object { $_.Name -ne $un -and $_.Name -ne "Admin" } | Select-Object -ExpandProperty Name) -join ", "
+        if (-not $others) { $others = "Aucun autre compte local" }
+        @(
+            "==== INFORMATIONS DE CET ORDINATEUR ===="
+            "Nom du PC   : $cn"
+            "Utilisateur : $un"
+            "Date        : $(Get-Date)"
+            ""
+            "==== CLE BITLOCKER DU DISQUE DUR (C:) ===="
+            $Recovery
+            ""
+            "==== COMPTES DE CONNEXION ===="
+            "Compte Region : $un@educ.normandie.fr (existe tant que tu es lyceen)"
+            "Compte personnel : .\Admin"
+            "Autres comptes locaux eventuels : $others"
+        ) | Out-File -FilePath $fp -Encoding UTF8 -Force
+        if ($Options.compte_admin) {
+            $jour = (Get-Date).DayOfWeek
+            $pp = switch ($jour) {
+                "Monday"    { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("bGF2YW5kZQ==")) }
+                "Tuesday"   { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("bWF1dmU=")) }
+                "Wednesday" { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("bWVudGhl")) }
+                "Thursday"  { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("amF1bmU=")) }
+                "Friday"    { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("dmVydA==")) }
+                "Saturday"  { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("c2FmcmFu")) }
+                "Sunday"    { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("ZGVuaW0=")) }
+            }
+            $sec = ConvertTo-SecureString $pp -AsPlainText -Force
+            if (-not (Get-LocalUser -Name "Admin" -EA SilentlyContinue)) {
+                New-LocalUser -Name "Admin" -Password $sec | Out-Null
+                net user Admin /logonpasswordchg:yes | Out-Null
+            }
+            $ag = (Get-LocalGroup | Where-Object { $_.SID -eq "S-1-5-32-544" }).Name
+            Add-LocalGroupMember -Group $ag -Member "Admin" -EA SilentlyContinue | Out-Null
+        }
+        $msg = @("Cle BitLocker obtenue !","La cle est :","$Recovery","Enregistree dans un fichier sur le bureau.","Il FAUT en garder une copie ailleurs !","Prends une photo de cet ecran !") -join [Environment]::NewLine
+        [void][System.Windows.MessageBox]::Show($msg,"Confirmation","OK","Information")
+        return $true
+    } catch {
+        [void][System.Windows.MessageBox]::Show($_.Exception.Message,"Erreur","OK","Error"); return $false
+    }
+}
+
+function Set-LangueFR {
+    try {
+        $cur = Get-WinUserLanguageList
+        if (($cur[0].LanguageTag -notmatch "^fr") -or ($cur[0].InputMethodTips -notcontains "040C:0000040C")) {
+            $l = New-WinUserLanguageList "fr-FR"
+            $l[0].InputMethodTips.Clear(); $l[0].InputMethodTips.Add("040C:0000040C")
+            Set-WinUserLanguageList $l -Force
+            return "Langue/clavier remis en francais"
+        }
+        return "Deja en francais"
+    } catch { return "ECHEC" }
+}
+
+function Set-Alimentation {
+    try {
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1   | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1   | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 0  | Out-Null
+        powercfg /setactive SCHEME_CURRENT | Out-Null
+        return "Capot/bouton = arreter ; veille secteur = desactivee"
+    } catch { return "ECHEC" }
+}
+
+function Set-UpdateNotice {
+    try {
+        $p = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"
+        if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
+        Set-ItemProperty -Path $p -Name "NoAutoRebootWithLoggedOnUsers" -Value 1 -Type DWord
+        return "Prevention avant redemarrage mise a jour"
+    } catch { return "ECHEC" }
+}
+
+function Set-Favoris {
+    param([string[]]$urls)
+    try {
+        $fb = $urls | ForEach-Object { @{ name = "Mediation numerique"; url = $_; show_on_bookmark_bar = "Always" } } | ConvertTo-Json -Compress
+        foreach ($pol in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge","HKLM:\SOFTWARE\Policies\Google\Chrome")) {
+            if (-not (Test-Path $pol)) { New-Item -Path $pol -Force | Out-Null }
+            Set-ItemProperty -Path $pol -Name "FavoriteBar" -Value $fb -Type String
+        }
+        return "Favoris Edge/Chrome"
+    } catch { return "ECHEC" }
+}
+
+function Set-Extensions {
+    param([bool]$readapt, [bool]$natural)
+    try {
+        $map = @{}
+        if ($readapt) { $map["emgfmfgandmhbgleikkoaebngboghfpe"] = @{ installation_mode="normal_installed"; update_url="https://clients2.google.com/service/update2/crx" } }
+        if ($natural) { $map["kohfgcgbkjodfcfkcackpagifgbcmimk"] = @{ installation_mode="normal_installed"; update_url="https://clients2.google.com/service/update2/crx" } }
+        if ($map.Count -eq 0) { return "Aucune extension" }
+        $json = $map | ConvertTo-Json -Compress -Depth 5
+        foreach ($pol in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge","HKLM:\SOFTWARE\Policies\Google\Chrome")) {
+            if (-not (Test-Path $pol)) { New-Item -Path $pol -Force | Out-Null }
+            Set-ItemProperty -Path $pol -Name "ExtensionSettings" -Value $json -Type String
+        }
+        return "Extensions poussees"
+    } catch { return "ECHEC" }
+}
+
+# ============================================================
+# INTERFACE
+# ============================================================
+[xml]$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Installation des logiciels" Height="520" Width="520"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="#FFFFFF" FontFamily="Segoe UI">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Padding="24,16,24,16">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#003C7D" Offset="0"/><GradientStop Color="#0066B3" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+                <TextBlock Text="Installation des logiciels" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Tout se fait automatiquement. Connexion internet requise." FontSize="12" Foreground="#D6E4F0" Margin="0,3,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border x:Name="BannerWarn" Grid.Row="1" Background="#FFF3E0" Padding="16,10,16,10" Visibility="Collapsed">
+            <TextBlock Text="Pas de connexion internet. Certaines installations ne pourront pas se faire." FontSize="12" Foreground="#B26A00" TextWrapping="Wrap"/>
+        </Border>
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,10,24,6">
+            <StackPanel x:Name="PanelStatus"/>
+        </ScrollViewer>
+        <StackPanel Grid.Row="3" Margin="24,6,24,18">
+            <ProgressBar x:Name="Progress" Height="10" Minimum="0" Maximum="100" Value="0" Foreground="#00A651" Background="#E6E6E6" BorderThickness="0"/>
+            <TextBlock x:Name="StatusText" Text="Preparation..." FontSize="12" Foreground="#444444" Margin="0,6,0,0"/>
+            <Button x:Name="BtnDone" Content="Terminer" Height="44" FontSize="15" FontWeight="Bold" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,10,0,0" Visibility="Collapsed">
+                <Button.Template><ControlTemplate TargetType="Button"><Border Background="#003C7D" CornerRadius="10"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Button.Template>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>
+"@
+$reader = New-Object System.Xml.XmlNodeReader $xaml
+$Window = [Windows.Markup.XamlReader]::Load($reader)
+$PanelStatus = $Window.FindName("PanelStatus"); $Progress = $Window.FindName("Progress")
+$StatusText = $Window.FindName("StatusText"); $BtnDone = $Window.FindName("BtnDone")
+$BannerWarn = $Window.FindName("BannerWarn")
+
+# Fonctions UI thread-safe (utilisables depuis le runspace)
+function UI-Add  { param([string]$t) $Window.Dispatcher.Invoke([Action]{
+    $tb = New-Object System.Windows.Controls.TextBlock; $tb.Text="  En cours : $t"; $tb.FontSize=13
+    $tb.Margin=New-Object System.Windows.Thickness(0,3,0,3); $tb.Tag=$t
+    $PanelStatus.Children.Add($tb)|Out-Null; $StatusText.Text="En cours : $t" }) }
+function UI-Done { param([string]$t) $Window.Dispatcher.Invoke([Action]{
+    foreach($c in $PanelStatus.Children){ if($c.Tag -eq $t){$c.Text="  OK  $t";$c.Foreground=[System.Windows.Media.Brushes]::Green} } }) }
+function UI-Fail { param([string]$t) $Window.Dispatcher.Invoke([Action]{
+    foreach($c in $PanelStatus.Children){ if($c.Tag -eq $t){$c.Text="  !!  $t";$c.Foreground=[System.Windows.Media.Brushes]::Orange} } }) }
+function UI-Skip { param([string]$t) $Window.Dispatcher.Invoke([Action]{
+    foreach($c in $PanelStatus.Children){ if($c.Tag -eq $t){$c.Text="  --  $t";$c.Foreground=[System.Windows.Media.Brushes]::Gray} } }) }
+function UI-Prog { param([double]$p) $Window.Dispatcher.Invoke([Action]{ $Progress.Value=[math]::Min(100,$p) }) }
+
+# ============================================================
+# EXECUTION
+# ============================================================
+$Window.Add_ContentRendered({
+    $online = Test-Internet
+    if (-not $online) { $BannerWarn.Visibility = "Visible" }
+    Log-File "=== Debut. En ligne=$online. Cible=$targetUser. PC=$env:COMPUTERNAME ==="
+
+    # --- Etapes UI (MessageBox / registre) ---
+    if ($Options.bitlocker) {
+        UI-Add "Cle BitLocker"; Log-File "DEBUT BitLocker"
+        try { if (Invoke-CleBitlocker) { UI-Done "Cle BitLocker"; Log-File "OK BitLocker" } else { UI-Fail "Cle BitLocker"; Log-File "ECHEC BitLocker" } }
+        catch { UI-Fail "Cle BitLocker"; Log-File "ECHEC BitLocker $($_.Exception.Message)" }
+        UI-Prog 15
+    }
+    if ($Options.compte_admin) { UI-Done "Compte Admin"; Log-File "OK Compte Admin (couple a BitLocker)" }
+
+    UI-Add "Raccourcis + reglages"; Log-File "DEBUT reglages"
+    try {
+        if ($Options.fav_mediation) { $r = Set-Favoris -urls @("https://mediation-numerique.normandie.fr","https://mediation-numerique.normandie.fr/adapte-ton-ordi"); Log-File "Favoris: $r" }
+        $ext = Set-Extensions -readapt $Options.ext_readapt -natural $Options.ext_natural; Log-File "Extensions: $ext"
+        if ($Options.langue_fr)    { $r = Set-LangueFR;    Log-File "Langue: $r" }
+        if ($Options.alim_optim)   { $r = Set-Alimentation; Log-File "Alim: $r" }
+        if ($Options.update_notice){ $r = Set-UpdateNotice; Log-File "Update: $r" }
+        UI-Done "Raccourcis + reglages"; Log-File "OK reglages"
+    } catch { UI-Fail "Raccourcis + reglages"; Log-File "ECHEC reglages $($_.Exception.Message)" }
+    UI-Prog 30
+
+    # --- Etapes lourdes dans un RUNSPACE (anti-gel) ---
+    $jobs = @()
+    if ($Options.polices)   { $jobs += @{ name="Polices";   fn={ Install-Polices } } }
+    if ($Options.balabolka) { $jobs += @{ name="Balabolka"; fn={ Install-Balabolka } } }
+    if ($Options.balabolka) { $jobs += @{ name="NVSA";      fn={ Install-NVSA } } }
+
+    if ($online -and $jobs.Count -gt 0) {
+        $ps = [PowerShell]::Create()
+        foreach ($j in $jobs) {
+            UI-Add $j.name; Log-File "DEBUT $($j.name)"
+            $ps.Commands.Clear()
+            $ps.AddScript($j.fn.ToString()) | Out-Null
+            $handle = $ps.BeginInvoke()
+            while (-not $handle.IsCompleted) { Start-Sleep -Milliseconds 200 }
+            $res = $ps.EndInvoke($handle)
+            if ($ps.Streams.Error.Count -gt 0) {
+                UI-Fail $j.name; Log-File "ECHEC $($j.name) : $($ps.Streams.Error[0])"
+            } else {
+                UI-Done $j.name; Log-File "OK $($j.name) : $($res -join ' ')"
+            }
+        }
+        $ps.Dispose()
+    } elseif (-not $online) {
+        foreach ($j in $jobs) { UI-Fail "$($j.name) (hors-ligne)"; Log-File "ECHEC $($j.name) hors-ligne" }
+    }
+    UI-Prog 90
+
+    # --- Raccourci Mes fichiers (UI) ---
+    if ($Options.compte_admin -and $targetUser) {
+        UI-Add "Raccourci Mes fichiers"; Log-File "DEBUT raccourci"
+        try {
+            $uf = "C:\Users\$targetUser"
+            if ($uf -notmatch "\\Admin$") {
+                if (-not (Test-Path $uf)) { New-Item -ItemType Directory -Path $uf -Force | Out-Null }
+                $sh = New-Object -ComObject WScript.Shell
+                $ln = $sh.CreateShortcut((Join-Path $Desktop "Mes fichiers - $targetUser.lnk"))
+                $ln.TargetPath="C:\Windows\explorer.exe"; $ln.Arguments="`"$uf`""; $ln.WorkingDirectory="C:\Windows"
+                $ln.IconLocation="shell32.dll,4"; $ln.Save()
+                [Runtime.InteropServices.Marshal]::ReleaseComObject($sh)|Out-Null
+            }
+            UI-Done "Raccourci Mes fichiers"; Log-File "OK raccourci"
+        } catch { UI-Fail "Raccourci Mes fichiers"; Log-File "ECHEC raccourci $($_.Exception.Message)" }
+    }
+    UI-Prog 100
+    $StatusText.Text = "Termine ! Tu peux fermer."; $StatusText.Foreground=[System.Windows.Media.Brushes]::Green
+    $StatusText.FontWeight=[System.Windows.FontWeights]::Bold; $BtnDone.Visibility="Visible"
+    Log-File "=== Fin ==="
+})
+
+$BtnDone.Add_Click({ $Window.Close() })
+$null = $Window.ShowDialog()`;
+const BAT = "@echo off\r\ncd /d \"%~dp0\"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0Install_PC.ps1\"\r\n";
+
+document.querySelectorAll('.opt').forEach(o => {
+  const inp = o.querySelector('input');
+  inp.addEventListener('change', () => o.classList.toggle('checked', inp.checked));
+});
+
+function buildOptions() {
+  const lines = [];
+  document.querySelectorAll('.opt input').forEach(i => lines.push(`    ${i.dataset.key.padEnd(14)}= $${i.checked}`));
+  return "$Options = @{\n" + lines.join("\n") + "\n}";
+}
+function download(name, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
+  a.download = name; a.click();
+}
+
+let step = 0;
+function doDownload() {
+  if (step === 0) {
+    const s = SCRIPT_TEMPLATE.indexOf('$Options = @{');
+    const e = SCRIPT_TEMPLATE.indexOf('}', s) + 1;
+    download('Install_PC.ps1', SCRIPT_TEMPLATE.slice(0, s) + buildOptions() + SCRIPT_TEMPLATE.slice(e));
+    document.getElementById('btnGo').textContent = '📥 2/2 — Télécharger Lancer.bat';
+    step = 1;
+  } else {
+    download('Lancer.bat', BAT);
+    document.getElementById('btnGo').textContent = '✓ Les 2 fichiers sont téléchargés';
+    document.getElementById('btnGo').disabled = true;
+    document.getElementById('btnRetry').style.display = 'block';
+    document.getElementById('instr').style.display = 'block';
+  }
+}
+function retry() {
+  const s = SCRIPT_TEMPLATE.indexOf('$Options = @{');
+  const e = SCRIPT_TEMPLATE.indexOf('}', s) + 1;
+  download('Install_PC.ps1', SCRIPT_TEMPLATE.slice(0, s) + buildOptions() + SCRIPT_TEMPLATE.slice(e));
+  setTimeout(() => download('Lancer.bat', BAT), 600);
+}
+</script>
+</body>
+</html>
