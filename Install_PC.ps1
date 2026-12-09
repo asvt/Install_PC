@@ -218,7 +218,7 @@ function Invoke-CleBitlocker {
             $ag = (Get-LocalGroup | Where-Object { $_.SID -eq "S-1-5-32-544" }).Name
             Add-LocalGroupMember -Group $ag -Member "Admin" -EA SilentlyContinue | Out-Null
         }
-        $msg = @("Cle BitLocker obtenue !","La cle est :","$Recovery","Enregistree dans un fichier sur le bureau.","Garde ABSOLUMENT une copie ailleurs !","Prends une photo de cet ecran !") -join [Environment]::NewLine
+        $msg = @("La cle BitLocker de ce PC est :","$Recovery","Elle est enregistree dans un fichier sur le bureau.","Garde ABSOLUMENT une copie ailleurs !","Par exemple, prends une photo de cet ecran !") -join [Environment]::NewLine
         [void][System.Windows.MessageBox]::Show($msg,"Confirmation","OK","Information")
         return $true
     } catch {
@@ -241,10 +241,10 @@ function Set-LangueFR {
 
 function Set-Alimentation {
     try {
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1    | Out-Null
-        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1    | Out-Null
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
-        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 1 | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 3    | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 3    | Out-Null
+        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 2 | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION 2 | Out-Null
         powercfg /setactive SCHEME_CURRENT | Out-Null
         return "Capot/bouton = arreter"
     } catch { return "ECHEC" }
