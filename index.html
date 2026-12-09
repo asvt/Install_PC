@@ -44,23 +44,28 @@ body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100
       <label class="opt checked"><input type="checkbox" data-key="bitlocker" checked><span class="box"></span><span class="ico">🔐</span><span class="label">Clé BitLocker</span></label>
       <label class="opt checked"><input type="checkbox" data-key="polices" checked><span class="box"></span><span class="ico">🔤</span><span class="label">Polices dyslexie</span></label>
       <label class="opt"><input type="checkbox" data-key="ext_readapt" checked><span class="box"></span><span class="ico">🧩</span><span class="label">Extension Readapt</span></label>
-      <label class="opt"><input type="checkbox" data-key="raccourci_mediation" checked><span class="box"></span><span class="ico">🔖</span><span class="label">Raccourci Médiation Numérique</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="raccourci_mediation" checked><span class="box"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M1 8 L8 8 L11 12 L8 16 L1 16 Z" fill="#6f3c9f"/>
+    <path d="M8 8 L14 8 L17 12 L14 16 L8 16 L11 12 Z" fill="#f8c51d"/>
+    <path d="M14 8 L19 8 L23 12 L19 16 L14 16 L17 12 Z" fill="#e21a29"/>
+  </svg></span>><span class="label">Raccourci Médiation Numérique</span></label>
     </div>
     <div class="section">En option</div>
     <div class="grid">
-      <label class="opt"><input type="checkbox" data-key="compte_admin"><span class="box"></span><span class="ico">👤</span><span class="label">Compte Admin + Mes fichiers</span></label>
+      <label class="opt"><input type="checkbox" data-key="compte_admin"><span class="box"></span><span class="ico">👤</span><span class="label">Compte Admin + raccourci Mes fichiers</span></label>
       <label class="opt"><input type="checkbox" data-key="balabolka"><span class="box"></span><span class="ico">🔊</span><span class="label">Balabolka + Voix NVSA</span></label>
       <label class="opt"><input type="checkbox" data-key="ext_natural"><span class="box"></span><span class="ico">🗣️</span><span class="label">Extension Natural Voice</span></label>
     </div>
     <div class="section">Optimisations système</div>
     <div class="grid">
-      <label class="opt checked"><input type="checkbox" data-key="langue_fr" checked><span class="box"></span><span class="ico">🇫🇷</span><span class="label">Français (langue + clavier)</span></label>
+      <label class="opt"><input type="checkbox" data-key="langue_fr" checked><span class="box"></span><span class="ico">🇫🇷</span><span class="label">Français (Windows + clavier)</span></label>
       <label class="opt checked"><input type="checkbox" data-key="alim_optim" checked><span class="box"></span><span class="ico">⚡</span><span class="label">Capot/bouton = arrêt</span></label>
-      <label class="opt checked"><input type="checkbox" data-key="update_notice" checked><span class="box"></span><span class="ico">🔔</span><span class="label">Alerte redémarrage MAJ</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="update_notice" checked><span class="box"></span><span class="ico">🔔</span><span class="label">Alerte redémarrage si MAJ</span></label>
+      <label class="opt"><input type="checkbox" data-key="no_veille"><span class="box"></span><span class="ico">🔌</span><span class="label">Jamais en veille (sur secteur)</span></label>
     </div>
   </div>
   <div class="footer">
-    <button class="btn" id="btnGo" onclick="step1()">📥 Télécharger le fichier 1/2</button>
+    <button class="btn" id="btnGo" onclick="step1()">📥 Télécharger le fichier 1</button>
     <button class="retry" id="btnRetry" onclick="retry()">🔁 Tout retélécharger</button>
     <div class="instructions" id="instr">
       <strong>✅ 2 fichiers téléchargés.</strong> Mets <code>Install_PC.ps1</code> et <code>Lancer.bat</code> dans le même dossier, puis double-clique sur <code>Lancer.bat</code>. Si un fichier a disparu, utilise « Télécharger à nouveau ».
