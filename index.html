@@ -78,10 +78,10 @@ body {
     </div>
     <div class="section">Optimisations système</div>
     <div class="grid">
-      <label class="opt"><input type="checkbox" data-key="langue_fr"><span class="box"></span><span class="ico">🇫🇷</span><span class="label">Français (Windows + clavier)</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="langue_fr" checked><span class="box"></span><span class="ico">🇫🇷</span><span class="label">Français (Windows + clavier)</span></label>
       <label class="opt checked"><input type="checkbox" data-key="alim_optim" checked><span class="box"></span><span class="ico">⚡</span><span class="label">Capot/bouton = arrêt</span></label>
       <label class="opt checked"><input type="checkbox" data-key="update_notice" checked><span class="box"></span><span class="ico">🔔</span><span class="label">Alerte redémarrage si MAJ</span></label>
-      <label class="opt"><input type="checkbox" data-key="no_veille"><span class="box"></span><span class="ico">🔌</span><span class="label">Jamais en veille (sur secteur)</span></label>
+      <label class="opt checked"><input type="checkbox" data-key="no_veille" checked><span class="box"></span><span class="ico">🔌</span><span class="label">Jamais en veille (sur secteur)</span></label>
     </div>
   </div>
   <div class="footer">
@@ -99,7 +99,7 @@ const PS1_URL = "https://raw.githubusercontent.com/asvt/Install_PC/main/Install_
 const DEFAULTS = {
   bitlocker: true, polices: true, compte_admin: false, raccourci_mediation: true,
   balabolka: false, ext_natural: false, ext_readapt: false,
-  langue_fr: false, alim_optim: true, update_notice: true, no_veille: false
+  langue_fr: true, alim_optim: true, update_notice: true, no_veille: true
 };
 
 function syncUI() {
