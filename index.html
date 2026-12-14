@@ -139,8 +139,7 @@ function makeBat(args) {
     + ':found\r\n'
     + 'if "%PS1%"=="" (echo Aucun Install_PC*.ps1 trouve ici. & pause & exit /b 1)\r\n'
     + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS1%" ' + args + '\r\n'
-    + 'echo.\r\n'
-    + 'pause\r\n';
+    + 'if %errorlevel% neq 0 (echo. & echo Une erreur est survenue. & pause)\r\n';
 }
 
 function download(name, content) {
